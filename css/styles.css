@@ -8874,3 +8874,177 @@ a[aria-controls="setting-menu"] {
     -webkit-backdrop-filter: none;
   }
 }
+
+/* Featured Projects: category filter
+------------------------------------------------------------------------------ */
+.portfolio-filter {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px;
+  background: var(--Bg-linear-2);
+  border-radius: 52px;
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.portfolio-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.portfolio-filter .menu-tab {
+  flex-wrap: nowrap;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portfolio-filter .menu-tab .nav-tab-item[hidden] {
+  display: none;
+}
+
+.portfolio-filter .tab-link {
+  display: block;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+  padding: 10px 22px;
+}
+
+.portfolio-filter .tab-link:hover,
+.portfolio-filter .tab-link:focus-visible {
+  color: var(--Text-light);
+}
+
+.portfolio-filter .tab-link:focus-visible {
+  outline: 2px solid var(--Primary);
+  outline-offset: -2px;
+}
+
+.portfolio-filter .item-slide-effect {
+  top: 0;
+  width: 0;
+}
+
+.dark-mode .portfolio-filter {
+  box-shadow: 0px 5px 5px 0px rgba(28, 36, 51, 0.1019607843);
+}
+
+.dark-mode .portfolio-filter .item-slide-effect {
+  background: #f8f7f4;
+}
+
+#portfolio .portfolio-item.is-filtered-out {
+  display: none !important;
+}
+
+#portfolio .portfolio-item.is-filter-enter {
+  animation: portfolio-filter-enter 0.5s cubic-bezier(0.2, 0.78, 0.22, 1) var(--filter-delay, 0s) both;
+}
+
+@keyframes portfolio-filter-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (max-width: 767px) {
+  .portfolio-filter {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .portfolio-filter .tab-link {
+    padding: 9px 16px;
+  }
+}
+
+/* Featured Projects: gallery count badge on the card cover */
+.portfolio-item .project-count {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 14, 18, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.portfolio-item .project-count svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+/* Featured Projects: gallery pager inside the popup */
+.project-video-modal__card > .project-video-modal__pager {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 18, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.project-video-modal__card > .project-video-modal__pager[hidden] {
+  display: none;
+}
+
+.project-video-modal__nav {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.project-video-modal__nav:hover,
+.project-video-modal__nav:focus-visible {
+  color: var(--Primary);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.project-video-modal__counter {
+  min-width: 44px;
+  text-align: center;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}

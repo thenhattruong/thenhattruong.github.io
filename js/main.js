@@ -1083,18 +1083,6 @@
                 ],
                 portfolioTag: "Portfolio",
                 portfolioHeading: "Featured Projects",
-                portfolioTags: [
-                    "Animated Social Media Ads",
-                    "Promotion Video",
-                    "Marketing Poster Series",
-                    "Brand Identity & Visual Kit",
-                ],
-                portfolioCategories: [
-                    "3D MOTION COMMERCIAL",
-                    "MOTION GRAPHIC",
-                    "BRANDING DESIGN",
-                    "GRAPHIC DESIGN",
-                ],
                 testimonialTag: "Testimonials",
                 testimonialHeading: "Trusted By Clients",
                 testimonialQuotes: [
@@ -1197,18 +1185,6 @@
                 ],
                 portfolioTag: "Dự án",
                 portfolioHeading: "Dự án nổi bật",
-                portfolioTags: [
-                    "Quảng cáo mạng xã hội dạng hoạt họa",
-                    "Video quảng bá",
-                    "Bộ poster marketing",
-                    "Nhận diện thương hiệu & bộ visual",
-                ],
-                portfolioCategories: [
-                    "QUẢNG CÁO CHUYỂN ĐỘNG 3D",
-                    "ĐỒ HỌA CHUYỂN ĐỘNG",
-                    "THIẾT KẾ THƯƠNG HIỆU",
-                    "THIẾT KẾ ĐỒ HỌA",
-                ],
                 testimonialTag: "Đánh giá",
                 testimonialHeading: "Được khách hàng tin tưởng",
                 testimonialQuotes: [
@@ -1498,8 +1474,17 @@
 
             setText("#portfolio .heading-section .tag-heading", content.portfolioTag);
             setText("#portfolio .heading-section h3", content.portfolioHeading);
-            setTextList("#portfolio .portfolio-item .tag", content.portfolioTags);
-            setTextList("#portfolio .portfolio-item h5 .link", content.portfolioCategories);
+            // Portfolio cards and filter tabs carry their Vietnamese text in data-vi,
+            // so projects can be added in index.html without touching this file.
+            document.querySelectorAll("#portfolio [data-vi]").forEach((element) => {
+                if (!element.hasAttribute("data-en")) {
+                    element.setAttribute("data-en", element.textContent.trim());
+                }
+                element.textContent =
+                    lang === "vi" ?
+                    element.getAttribute("data-vi") :
+                    element.getAttribute("data-en");
+            });
 
             setText("#testimonial .heading-section .tag-heading", content.testimonialTag);
             setText("#testimonial .heading-section h3", content.testimonialHeading);
@@ -1575,6 +1560,7 @@
             $("html").attr("lang", normalizedLang === "vi" ? "vi" : "en-US");
             setToggleState(normalizedLang);
             initAboutTitleMouseFollow();
+            $(document).trigger("site:languagechange", [normalizedLang]);
 
             if (typeof window.refreshSplitTextAnimations === "function") {
                 window.refreshSplitTextAnimations();
@@ -3256,10 +3242,10 @@
         });
 
         let hasLockedFinalState = false;
-        window.ScrollTrigger.create({
+        const revealTrigger = window.ScrollTrigger.create({
             trigger: section,
             start: "top 62%",
-            end: `+=${cards.length * 240}`,
+            end: `+=${Math.min(cards.length, 6) * 240}`,
             scrub: 0.45,
             animation: timeline,
             invalidateOnRefresh: true,
@@ -3268,35 +3254,46 @@
                     section.classList.add("portfolio-reveal-complete");
                 }
             },
-            onLeave: (self) => {
-                if (hasLockedFinalState) return;
-                hasLockedFinalState = true;
-                section.classList.add("portfolio-reveal-complete");
-                timeline.progress(1);
-                window.gsap.set(cards, {
-                    clearProps: "transform,opacity,visibility,filter",
-                });
-                window.gsap.set(
-                    cards
-                    .map((card) =>
-                        card.querySelector(".img-style img, .img-style video")
-                    )
-                    .filter(Boolean), {
-                        clearProps: "transform,filter",
-                    }
-                );
-                window.gsap.set(
-                    cards.flatMap((card) =>
-                        Array.from(
-                            card.querySelectorAll(".tag, .title, .project-reveal-beam")
-                        )
-                    ), {
-                        clearProps: "transform,opacity,visibility",
-                    }
-                );
-                self.kill(false);
-            },
+            onLeave: (self) => finishReveal(self),
         });
+
+        // Also used by the category filter: filtering mid-animation would leave
+        // hidden cards half-transformed, so jump straight to the final state.
+        function finishReveal(self) {
+            if (hasLockedFinalState) return;
+            hasLockedFinalState = true;
+            section.classList.add("portfolio-reveal-complete");
+            timeline.progress(1);
+            window.gsap.set(cards, {
+                clearProps: "transform,opacity,visibility,filter",
+            });
+            window.gsap.set(
+                cards
+                .map((card) =>
+                    card.querySelector(".img-style img, .img-style video")
+                )
+                .filter(Boolean), {
+                    clearProps: "transform,filter",
+                }
+            );
+            window.gsap.set(
+                cards.flatMap((card) =>
+                    Array.from(
+                        card.querySelectorAll(".tag, .title, .project-reveal-beam")
+                    )
+                ), {
+                    clearProps: "transform,opacity,visibility",
+                }
+            );
+            self.kill(false);
+        }
+
+        section.addEventListener(
+            "portfolio:finishreveal",
+            () => finishReveal(revealTrigger), {
+                once: true
+            }
+        );
 
         window.ScrollTrigger.refresh();
     };
@@ -3486,6 +3483,8 @@
         const $title = $modal.find(".project-video-modal__title").first();
         const $description = $modal.find(".project-video-modal__description").first();
         const $tools = $modal.find(".project-video-modal__tools").first();
+        const $pager = $modal.find(".project-video-modal__pager").first();
+        const $counter = $modal.find(".project-video-modal__counter").first();
         if (
             !$modal.length ||
             !$triggers.length ||
@@ -3544,7 +3543,12 @@
             const titleText =
                 nameOverride ||
                 ($item.find(".title .link").first().text() || "").trim();
-            const descriptionText = ($item.attr("data-project-description") || "").trim();
+            const isVietnamese = $("body").attr("data-language") === "vi";
+            const descriptionText = (
+                (isVietnamese && $item.attr("data-project-description-vi")) ||
+                $item.attr("data-project-description") ||
+                ""
+            ).trim();
             const toolsText = ($item.attr("data-project-tools") || "").trim();
 
             if ($tag.length) {
@@ -3615,78 +3619,164 @@
             };
         };
 
-        const configureVideo = ($trigger) => {
-            const source = $trigger.attr("data-video-src");
-            if (!source) return false;
+        let slides = [];
+        let currentIndex = 0;
+        let currentMeta = null;
 
-            const poster = $trigger.attr("data-video-poster") || "";
+        // Slide 1 is the card cover (video or image); extra slides come from
+        // <template class="project-gallery"> inside the card.
+        const getSlides = ($trigger) => {
+            const list = [];
+            const coverVideo = $trigger.attr("data-video-src");
+            const coverHref = $trigger.attr("href") || "";
+
+            if (coverVideo) {
+                list.push({
+                    type: "video",
+                    src: coverVideo,
+                    poster: $trigger.attr("data-video-poster") || ""
+                });
+            } else if (coverHref && !coverHref.startsWith("#")) {
+                list.push({
+                    type: "image",
+                    src: coverHref,
+                    alt: ($trigger.find("img").first().attr("alt") || "").trim()
+                });
+            }
+
+            const template = $trigger
+                .closest(".portfolio-item")
+                .find("template.project-gallery")
+                .get(0);
+            if (template && template.content) {
+                Array.from(template.content.children).forEach((element) => {
+                    const tag = element.tagName.toLowerCase();
+                    if (tag === "video") {
+                        const source = element.querySelector("source");
+                        const src =
+                            element.getAttribute("src") ||
+                            (source && source.getAttribute("src"));
+                        if (src) {
+                            list.push({
+                                type: "video",
+                                src,
+                                poster: element.getAttribute("poster") || ""
+                            });
+                        }
+                    } else if (tag === "img") {
+                        const src = element.getAttribute("src");
+                        if (src) {
+                            list.push({
+                                type: "image",
+                                src,
+                                alt: element.getAttribute("alt") || ""
+                            });
+                        }
+                    }
+                });
+            }
+
+            return list;
+        };
+
+        const playVideo = () => {
+            const videoElement = $video.get(0);
+            if (!videoElement) return;
+
+            setTimeout(() => {
+                try {
+                    videoElement.currentTime = 0;
+                } catch (_error) {
+                    // Ignore metadata timing issues and continue opening the modal.
+                }
+
+                const playResult = videoElement.play();
+                if (playResult && typeof playResult.catch === "function") {
+                    playResult.catch(() => {});
+                }
+            }, 60);
+        };
+
+        const showVideo = (slide) => {
             const videoElement = $video.get(0);
             const sourceElement = $videoSource.get(0);
+            if (!videoElement || !sourceElement) return;
 
-            if (!videoElement || !sourceElement) return false;
-
-            if ((sourceElement.getAttribute("src") || "") !== source) {
-                sourceElement.setAttribute("src", source);
+            if ((sourceElement.getAttribute("src") || "") !== slide.src) {
+                sourceElement.setAttribute("src", slide.src);
                 videoElement.load();
             }
 
-            if (poster) {
-                videoElement.setAttribute("poster", poster);
+            if (slide.poster) {
+                videoElement.setAttribute("poster", slide.poster);
             } else {
                 videoElement.removeAttribute("poster");
             }
 
             resetImage();
             setModalType("video");
-            return true;
         };
 
-        const configureImage = ($trigger, meta) => {
-            const href = $trigger.attr("href");
-            if (!href || href.startsWith("#")) return false;
-
+        const showImage = (slide) => {
             const altFallback =
-                ($trigger.find("img").first().attr("alt") || "").trim() ||
-                meta.titleText ||
-                meta.labelText ||
+                slide.alt ||
+                (currentMeta && (currentMeta.titleText || currentMeta.labelText)) ||
                 "Project preview";
 
-            $image.attr("src", href);
-            $image.attr("alt", altFallback);
-
             resetVideo();
+            $image.attr("src", slide.src);
+            $image.attr("alt", altFallback);
             setModalType("image");
-            return true;
+        };
+
+        const preloadNeighbours = () => {
+            if (slides.length < 2) return;
+            [currentIndex + 1, currentIndex - 1].forEach((index) => {
+                const slide = slides[(index + slides.length) % slides.length];
+                if (slide && slide.type === "image") {
+                    const preload = new Image();
+                    preload.src = slide.src;
+                }
+            });
+        };
+
+        const showSlide = (index) => {
+            if (!slides.length) return;
+            currentIndex = (index + slides.length) % slides.length;
+            const slide = slides[currentIndex];
+
+            if (slide.type === "video") {
+                showVideo(slide);
+                if ($modal.hasClass("is-open")) {
+                    playVideo();
+                }
+            } else {
+                showImage(slide);
+            }
+
+            const hasGallery = slides.length > 1;
+            $pager.prop("hidden", !hasGallery);
+            $counter.text(hasGallery ? `${currentIndex + 1} / ${slides.length}` : "");
+            preloadNeighbours();
+        };
+
+        const stepSlide = (step) => {
+            if (slides.length < 2) return;
+            showSlide(currentIndex + step);
         };
 
         const openModal = ($trigger) => {
             lastFocusedElement = document.activeElement;
-            const meta = setMeta($trigger);
+            currentMeta = setMeta($trigger);
+            slides = getSlides($trigger);
 
-            const isVideo = configureVideo($trigger);
-            if (!isVideo) {
-                configureImage($trigger, meta);
-            }
+            showSlide(0);
 
             $modal.addClass("is-open").attr("aria-hidden", "false");
             $body.addClass("project-video-modal-open");
 
             if ($modal.hasClass("is-video")) {
-                const videoElement = $video.get(0);
-                if (!videoElement) return;
-
-                setTimeout(() => {
-                    try {
-                        videoElement.currentTime = 0;
-                    } catch (_error) {
-                        // Ignore metadata timing issues and continue opening the modal.
-                    }
-
-                    const playResult = videoElement.play();
-                    if (playResult && typeof playResult.catch === "function") {
-                        playResult.catch(() => {});
-                    }
-                }, 60);
+                playVideo();
             }
         };
 
@@ -3697,6 +3787,9 @@
             $body.removeClass("project-video-modal-open");
             resetVideo();
             resetImage();
+            slides = [];
+            currentIndex = 0;
+            $pager.prop("hidden", true);
 
             if (
                 lastFocusedElement &&
@@ -3727,8 +3820,179 @@
             .on("keydown.handleProjectVideoModal", function(e) {
                 if (e.key === "Escape") {
                     closeModal();
+                    return;
+                }
+                if (!$modal.hasClass("is-open")) return;
+                if (e.key === "ArrowRight") stepSlide(1);
+                if (e.key === "ArrowLeft") stepSlide(-1);
+            });
+
+        $modal
+            .off("click.handleProjectGallery", "[data-gallery-step]")
+            .on("click.handleProjectGallery", "[data-gallery-step]", function(e) {
+                e.preventDefault();
+                stepSlide(parseInt($(this).attr("data-gallery-step"), 10) || 1);
+            });
+
+        // Swipe between slides on touch screens (not on the video, so its
+        // scrubber still works).
+        let swipeStartX = null;
+        let swipeStartY = null;
+        $dialog
+            .off("touchstart.handleProjectGallery touchend.handleProjectGallery")
+            .on("touchstart.handleProjectGallery", function(e) {
+                const touch = e.originalEvent.touches && e.originalEvent.touches[0];
+                if (!touch || slides.length < 2 || $(e.target).closest("video, button, a").length) {
+                    swipeStartX = null;
+                    return;
+                }
+                swipeStartX = touch.clientX;
+                swipeStartY = touch.clientY;
+            })
+            .on("touchend.handleProjectGallery", function(e) {
+                if (swipeStartX === null) return;
+                const touch =
+                    e.originalEvent.changedTouches && e.originalEvent.changedTouches[0];
+                if (!touch) return;
+                const dx = touch.clientX - swipeStartX;
+                const dy = touch.clientY - swipeStartY;
+                swipeStartX = null;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                    stepSlide(dx < 0 ? 1 : -1);
                 }
             });
+    };
+
+    /* handlePortfolioGalleryBadges
+  -------------------------------------------------------------------------*/
+    const handlePortfolioGalleryBadges = () => {
+        const items = document.querySelectorAll("#portfolio .portfolio-item");
+        items.forEach((item) => {
+            const media = item.querySelector(".img-style");
+            const template = item.querySelector("template.project-gallery");
+            if (!media || !template || !template.content) return;
+
+            const extra = Array.from(template.content.children).filter((element) =>
+                ["IMG", "VIDEO"].includes(element.tagName)
+            ).length;
+            const total = extra + 1;
+            let badge = media.querySelector(".project-count");
+
+            if (total < 2) {
+                if (badge) badge.remove();
+                return;
+            }
+
+            if (!badge) {
+                badge = document.createElement("span");
+                badge.className = "project-count";
+                badge.setAttribute("aria-hidden", "true");
+                media.appendChild(badge);
+            }
+            badge.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 15V5a2 2 0 0 1 2-2h10"/></svg>' +
+                `<span>${total}</span>`;
+        });
+    };
+
+    /* handlePortfolioFilter
+  -------------------------------------------------------------------------*/
+    const handlePortfolioFilter = () => {
+        const section = document.querySelector("#portfolio");
+        const filter = section && section.querySelector(".portfolio-filter");
+        const grid = section && section.querySelector(".tabs-content-wrap");
+        if (!section || !filter || !grid) return;
+
+        const items = Array.from(grid.querySelectorAll(".portfolio-item"));
+        const buttons = Array.from(filter.querySelectorAll("[data-filter]"));
+        const indicator = filter.querySelector(".item-slide-effect");
+        if (!items.length || !buttons.length) return;
+
+        const getCategories = (item) =>
+            (item.getAttribute("data-category") || "")
+            .toLowerCase()
+            .split(/[\s,]+/)
+            .filter(Boolean);
+
+        // Hide tabs that have no projects yet.
+        buttons.forEach((button) => {
+            const value = button.getAttribute("data-filter");
+            if (value === "all") return;
+            const hasItems = items.some((item) => getCategories(item).includes(value));
+            button.closest("li").hidden = !hasItems;
+        });
+
+        const moveIndicator = () => {
+            const activeItem = filter.querySelector("li.nav-tab-item.active");
+            if (!activeItem || !indicator) return;
+            indicator.style.width = `${activeItem.offsetWidth}px`;
+            indicator.style.transform = `translateX(${activeItem.offsetLeft}px)`;
+        };
+
+        const applyFilter = (value) => {
+            // Make sure the scroll-driven reveal is not left half-way.
+            section.dispatchEvent(new CustomEvent("portfolio:finishreveal"));
+
+            let shown = 0;
+            items.forEach((item) => {
+                const isMatch = value === "all" || getCategories(item).includes(value);
+                item.classList.toggle("is-filtered-out", !isMatch);
+                item.classList.remove("is-filter-enter");
+                if (!isMatch) return;
+
+                if (item.classList.contains("mobile-reveal-ready")) {
+                    item.classList.add("is-mobile-revealed");
+                }
+                // Restart the enter animation.
+                void item.offsetWidth;
+                item.style.setProperty("--filter-delay", `${(shown * 0.06).toFixed(2)}s`);
+                item.classList.add("is-filter-enter");
+                shown += 1;
+            });
+
+            if (typeof window.ScrollTrigger !== "undefined") {
+                window.ScrollTrigger.refresh();
+            }
+        };
+
+        items.forEach((item) => {
+            item.addEventListener("animationend", (event) => {
+                if (event.animationName === "portfolio-filter-enter") {
+                    item.classList.remove("is-filter-enter");
+                }
+            });
+        });
+
+        buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const listItem = button.closest("li");
+                if (listItem.classList.contains("active")) return;
+
+                buttons.forEach((other) => {
+                    other.closest("li").classList.remove("active");
+                    other.setAttribute("aria-pressed", "false");
+                });
+                listItem.classList.add("active");
+                button.setAttribute("aria-pressed", "true");
+                moveIndicator();
+
+                // Keep the active tab visible when the bar scrolls on small screens.
+                filter.scrollTo({
+                    left: listItem.offsetLeft - (filter.clientWidth - listItem.offsetWidth) / 2,
+                    behavior: "smooth"
+                });
+
+                applyFilter(button.getAttribute("data-filter"));
+            });
+        });
+
+        moveIndicator();
+        window.addEventListener("resize", moveIndicator);
+        window.addEventListener("load", moveIndicator);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(moveIndicator);
+        }
+        $(document).on("site:languagechange", moveIndicator);
     };
 
     /* lockUserBarScrollOnHover
@@ -5735,6 +5999,8 @@
         handlePricingReveal();
         handlePortfolioPopupLinks();
         handleProjectVideoModal();
+        handlePortfolioGalleryBadges();
+        handlePortfolioFilter();
         handleQuickContactReveal();
         handleScrollTopButton();
         handleQuickContactGlowEffect();

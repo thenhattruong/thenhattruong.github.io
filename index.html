@@ -701,76 +701,137 @@
         Featured Projects
        </h3>
       </div>
+      <div class="portfolio-filter mb_32" role="toolbar" aria-label="Filter projects">
+       <ul class="menu-tab d-flex align-items-center">
+        <li class="item-slide-effect" aria-hidden="true">
+        </li>
+        <li class="nav-tab-item active">
+         <button class="text-button tab-link fw-6 font-3" type="button" data-filter="all" aria-pressed="true" data-vi="Tất cả">All</button>
+        </li>
+        <li class="nav-tab-item">
+         <button class="text-button tab-link fw-6 font-3" type="button" data-filter="motion" aria-pressed="false" data-vi="Chuyển động">Motion</button>
+        </li>
+        <li class="nav-tab-item">
+         <button class="text-button tab-link fw-6 font-3" type="button" data-filter="video" aria-pressed="false" data-vi="Dựng video">Video</button>
+        </li>
+        <li class="nav-tab-item">
+         <button class="text-button tab-link fw-6 font-3" type="button" data-filter="branding" aria-pressed="false" data-vi="Thương hiệu">Branding</button>
+        </li>
+        <li class="nav-tab-item">
+         <button class="text-button tab-link fw-6 font-3" type="button" data-filter="graphic" aria-pressed="false" data-vi="Đồ họa">Graphic</button>
+        </li>
+       </ul>
+      </div>
+      <!--
+       HOW TO ADD A PROJECT
+       - data-category: one or more of motion / video / branding / graphic (space separated).
+         A filter tab with no projects is hidden automatically.
+       - Card cover: data-video-src (video) or href (image) on .img-style is slide 1 of the popup.
+       - Extra slides: put <img> / <video> tags inside <template class="project-gallery">.
+         Nothing in a template loads until the popup opens. The card shows a counter badge.
+       - Vietnamese text: data-vi on .tag and .link, data-project-description-vi on the card.
+
+       <div class="portfolio-item" data-category="branding graphic"
+            data-project-description="English description." data-project-description-vi="Mô tả tiếng Việt."
+            data-project-tools="Illustrator, Photoshop">
+        <a class="img-style" href="images/user/my-project-cover.jpg">
+         <img alt="My project cover" decoding="async" height="388" loading="lazy" src="images/user/my-project-cover.jpg" width="582"/>
+         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1" data-vi="Nhãn tiếng Việt">English Tag</div>
+        </a>
+        <h5 class="title font-4 text_white">
+         <a class="link" href="#" data-vi="TÊN DỰ ÁN">PROJECT NAME</a>
+        </h5>
+        <template class="project-gallery">
+         <img src="images/user/my-project-2.jpg" alt="Second artwork"/>
+         <video src="video/my-project-clip.mp4" poster="images/user/my-project-clip-poster.jpg"></video>
+        </template>
+       </div>
+      -->
       <div class="tabs-content-wrap tf-grid-layout xl-col-2">
-       <div class="portfolio-item" data-project-description="Short-form motion graphics focused on product highlights and social storytelling." data-project-tools="After Effects, Blender">
+       <div class="portfolio-item" data-category="motion" data-project-description="Cinematic 3D piece for Collection 001: lighting, particle environment, HUD typography and glow compositing on a Sketchfab model by Atahan3D, with a full VFX breakdown." data-project-description-vi="Tác phẩm 3D cinematic thuộc Collection 001: dựng ánh sáng, môi trường hạt, HUD typography và compositing glow trên model Sketchfab của Atahan3D, kèm VFX breakdown đầy đủ." data-project-tools="Blender, After Effects, Premiere Pro, Photoshop">
+        <a class="img-style js-open-project-video-modal" data-video-label="AZRAEL – The Fallen Seraph video" data-video-poster="images/user/azrael-cover.jpg" data-video-src="video/azrael-fallen-seraph.mp4" href="#project-video-modal">
+         <img alt="AZRAEL – The Fallen Seraph cover" decoding="async" height="388" loading="lazy" src="images/user/azrael-cover.jpg" width="582"/>
+         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1" data-vi="3D cinematic · VFX breakdown">
+          Cinematic 3D · VFX Breakdown
+         </div>
+        </a>
+        <h5 class="title font-4 text_white">
+         <a class="link" href="#project-video-modal" data-vi="AZRAEL – THE FALLEN SERAPH">
+          AZRAEL – THE FALLEN SERAPH
+         </a>
+        </h5>
+        <template class="project-gallery">
+         <img src="images/user/azrael-1.jpg" alt="AZRAEL title frame with HUD typography"/>
+         <img src="images/user/azrael-2.jpg" alt="AZRAEL hero shot with halo and particle field"/>
+         <img src="images/user/azrael-3.jpg" alt="VFX breakdown: texturing and material in Blender"/>
+         <img src="images/user/azrael-4.jpg" alt="VFX breakdown: point light and ring light setup"/>
+        </template>
+       </div>
+       <div class="portfolio-item" data-category="motion" data-project-description="Short-form motion graphics focused on product highlights and social storytelling." data-project-description-vi="Motion graphics ngắn tập trung vào điểm nổi bật của sản phẩm và kể chuyện trên mạng xã hội." data-project-tools="After Effects, Blender">
         <a class="img-style js-open-project-video-modal" data-video-label="Motion Graphics video" data-video-poster="images/user/motion-graphics-cover.jpg" data-video-src="video/motion-graphics.mp4" href="#project-video-modal">
          <img alt="Motion Graphics project cover" decoding="async" height="388" loading="lazy" src="images/user/motion-graphics-cover.jpg" width="582"/>
-         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1">
+         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1" data-vi="Quảng cáo mạng xã hội dạng hoạt họa">
           Animated Social Media Ads
          </div>
         </a>
         <h5 class="title font-4 text_white">
-         <a class="link" href="#project-video-modal">
+         <a class="link" href="#project-video-modal" data-vi="QUẢNG CÁO CHUYỂN ĐỘNG 3D">
           3D MOTION COMMERCIAL
          </a>
         </h5>
-        <div class="item-shape">
-         <img alt="item" decoding="async" loading="lazy" src="images/item/small-comet.webp"/>
-        </div>
+        <template class="project-gallery">
+        </template>
        </div>
-       <div class="portfolio-item" data-project-description="30-second promo edit with rhythm cuts, subtitles, and punchy sound design." data-project-tools="Premiere Pro, After Effects">
+       <div class="portfolio-item" data-category="motion video" data-project-description="30-second promo edit with rhythm cuts, subtitles, and punchy sound design." data-project-description-vi="Video quảng bá 30 giây với nhịp cắt theo beat, phụ đề và âm thanh mạnh mẽ." data-project-tools="Premiere Pro, After Effects">
         <a class="img-style js-open-project-video-modal" data-video-label="Video Editing project" data-video-poster="images/user/video-editing-thumbnail.jpg" data-video-src="video/video-editing-marketing-results.mp4" href="#project-video-modal">
          <img alt="Video Editing project thumbnail" decoding="async" height="388" loading="lazy" src="images/user/video-editing-thumbnail.jpg" width="582"/>
-         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1">
+         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1" data-vi="Video quảng bá">
           Promotion Video
          </div>
         </a>
         <h5 class="title font-4 text_white">
-         <a class="link" href="#project-video-modal">
+         <a class="link" href="#project-video-modal" data-vi="ĐỒ HỌA CHUYỂN ĐỘNG">
           MOTION GRAPHIC
          </a>
         </h5>
-        <div class="item-shape">
-         <img alt="item" decoding="async" loading="lazy" src="images/item/small-comet.webp"/>
-        </div>
+        <template class="project-gallery">
+        </template>
        </div>
-       <div class="portfolio-item" data-project-description="Poster series exploring bold typography and seasonal color palettes." data-project-tools="Illustrator, Photoshop">
-        <a class="img-style" data-fancybox="gallery" href="images/user/branding-design-card.jpg">
+       <div class="portfolio-item" data-category="branding" data-project-description="Poster series exploring bold typography and seasonal color palettes." data-project-description-vi="Bộ poster khai thác typography đậm nét và bảng màu theo mùa." data-project-tools="Illustrator, Photoshop">
+        <a class="img-style" href="images/user/branding-design-card.jpg">
          <img alt="Branding design project cover" decoding="async" height="388" loading="lazy" src="images/user/branding-design-card.jpg" width="582"/>
-         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1">
+         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1" data-vi="Bộ poster marketing">
           Marketing Poster Series
          </div>
         </a>
         <h5 class="title font-4 text_white">
-         <a class="link" href="#">
+         <a class="link" href="#" data-vi="THIẾT KẾ THƯƠNG HIỆU">
           BRANDING DESIGN
          </a>
         </h5>
-        <div class="item-shape">
-         <img alt="item" decoding="async" loading="lazy" src="images/item/small-comet.webp"/>
-        </div>
+        <template class="project-gallery">
+        </template>
        </div>
-       <div class="portfolio-item" data-project-description="Brand identity kit with logo variations, grid system, and social templates." data-project-tools="Illustrator, Photoshop">
-        <a class="img-style" data-fancybox="gallery" href="images/user/graphic-design-card.jpg">
+       <div class="portfolio-item" data-category="graphic" data-project-description="Brand identity kit with logo variations, grid system, and social templates." data-project-description-vi="Bộ nhận diện thương hiệu gồm các biến thể logo, hệ lưới và mẫu thiết kế mạng xã hội." data-project-tools="Illustrator, Photoshop">
+        <a class="img-style" href="images/user/graphic-design-card.jpg">
          <img alt="Graphic design project cover" decoding="async" height="388" loading="lazy" src="images/user/graphic-design-card.jpg" width="582"/>
-         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1">
+         <div class="tag font-3 text-label text-uppercase fw-6 letter-spacing-1" data-vi="Nhận diện thương hiệu &amp; bộ visual">
           Brand Identity &amp; Visual Kit
          </div>
         </a>
         <h5 class="title font-4 text_white">
-         <a class="link" href="#">
+         <a class="link" href="#" data-vi="THIẾT KẾ ĐỒ HỌA">
           GRAPHIC DESIGN
          </a>
         </h5>
-        <div class="item-shape">
-         <img alt="item" decoding="async" loading="lazy" src="images/item/small-comet.webp"/>
-        </div>
+        <template class="project-gallery">
+        </template>
        </div>
       </div>
      </div>
      <!-- End section-portfolio -->
-     <!-- section-testimonial-->
-     <div class="section-testimonial style-1 section spacing-5 sw-layout" id="testimonial">
+     <!-- section-testimonial (hidden: remove style="display: none" to show it again) -->
+     <div class="section-testimonial style-1 section spacing-5 sw-layout" id="testimonial" style="display: none" aria-hidden="true">
       <div class="heading-section mb_43 d-flex align-items-end justify-content-between">
        <div>
         <div class="tag-heading text-uppercase text-label font-3 letter-spacing-1 mb_30">
@@ -1567,6 +1628,15 @@
     </a>
     <div class="project-video-modal__card">
      <img alt="Project preview" class="project-video-modal__image" decoding="async" loading="lazy"/>
+     <div class="project-video-modal__pager" hidden>
+      <button aria-label="Previous item" class="project-video-modal__nav" data-gallery-step="-1" type="button">
+       <i class="icon-CaretLeft" aria-hidden="true"></i>
+      </button>
+      <span class="project-video-modal__counter text-label font-3" aria-live="polite"></span>
+      <button aria-label="Next item" class="project-video-modal__nav" data-gallery-step="1" type="button">
+       <i class="icon-CaretRight" aria-hidden="true"></i>
+      </button>
+     </div>
      <video class="project-video-modal__video" controls="" playsinline="" poster="images/user/video-editing-thumbnail.jpg" preload="metadata">
       <source src="video/video-editing-marketing-results.mp4" type="video/mp4">
        Your browser does not support HTML5 video.
