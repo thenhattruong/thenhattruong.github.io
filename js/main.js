@@ -1061,9 +1061,9 @@
                     "Designer | UI/UX Developer",
                 ],
                 resumeDates: [
-                    "2025 - Present",
+                    "2026 - Present",
+                    "2025 - 2026",
                     "2024 - 2025",
-                    "2023 - 2024",
                     "2020 - 2024",
                     "2020 - Present",
                 ],
