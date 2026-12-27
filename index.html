@@ -33,7 +33,7 @@
   <link href="css/swiper-bundle.min.css" rel="stylesheet" type="text/css"/>
   <link href="css/animateText.css" rel="stylesheet" type="text/css"/>
   <link href="css/jquery.fancybox.min.css" rel="stylesheet" type="text/css"/>
-  <link href="css/styles.css?v=20261227-6" rel="stylesheet" type="text/css"/>
+  <link href="css/styles.css?v=20261227-9" rel="stylesheet" type="text/css"/>
   <!-- Font -->
   <link href="font/fonts.css" rel="stylesheet"/>
   <!-- Icon -->
@@ -153,10 +153,10 @@
        </li>
       </ul>
       <div class="d-flex gap_12 align-items-center">
-       <div class="toggle-switch-mode header-mode-toggle">
+       <button aria-label="Switch light/dark mode" class="toggle-switch-mode header-mode-toggle" type="button">
         <i class="icon-Sun">
         </i>
-       </div>
+       </button>
        <button aria-label="Switch language" class="lang-switch-mode header-lang-toggle font-3 fw-6" type="button">
         EN
        </button>
@@ -248,6 +248,26 @@
         </a>
        </li>
       </ul>
+      <div class="mobile-menu-settings">
+       <div class="mobile-menu-settings__row">
+        <span class="text-button font-3 fw-6" data-i18n="menu.theme">
+         Light/Dark mode
+        </span>
+        <button aria-checked="false" aria-label="Light mode" class="toggle-switch-mode tf-switch" role="switch" type="button">
+         <span class="tf-switch__option"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+         <span class="tf-switch__option"><i aria-hidden="true" class="icon-Sun"></i></span>
+        </button>
+       </div>
+       <div class="mobile-menu-settings__row">
+        <span class="text-button font-3 fw-6" data-i18n="menu.language">
+         Language
+        </span>
+        <button aria-checked="false" aria-label="Tiếng Việt" class="lang-switch-mode tf-switch font-3 fw-6" role="switch" type="button">
+         <span class="tf-switch__option">EN</span>
+         <span class="tf-switch__option">VI</span>
+        </button>
+       </div>
+      </div>
      </div>
     </div>
    </header>
@@ -347,9 +367,9 @@
          </p>
          <div class="wrap-counter tf-grid-layout md-col-3">
           <div class="counter-item bs-light-mode">
-           <div class="counter-number h2 text_white mb_7">
+           <div class="counter-number h2 text_white mb_7" style="--counter-odometer-digits: 1">
             <div class="odometer" data-number="3">
-             00
+             3
             </div>
             <span class="sub">
              +
@@ -363,9 +383,9 @@
            </div>
           </div>
           <div class="counter-item bs-light-mode">
-           <div class="counter-number h2 text_white mb_7">
+           <div class="counter-number h2 text_white mb_7" style="--counter-odometer-digits: 3">
             <div class="odometer" data-number="100">
-             00
+             100
             </div>
             <span class="sub">
              +
@@ -379,9 +399,9 @@
            </div>
           </div>
           <div class="counter-item bs-light-mode">
-           <div class="counter-number h2 text_white mb_7">
+           <div class="counter-number h2 text_white mb_7" style="--counter-odometer-digits: 2">
             <div class="odometer" data-number="50">
-             00
+             50
             </div>
             <span class="sub">
              +
@@ -1843,7 +1863,7 @@
   </script>
   <script src="js/odometer.min.js">
   </script>
-  <script src="js/counter.js?v=20261119-1">
+  <script src="js/number-roll.js?v=20261227-1">
   </script>
   <script src="js/textanimation.js">
   </script>
@@ -1851,7 +1871,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
   </script>
-  <script src="js/main.js?v=20261119-1">
+  <script src="js/main.js?v=20261227-4">
   </script>
   <!-- /Javascript -->
  </body>

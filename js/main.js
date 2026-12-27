@@ -967,6 +967,7 @@
         const updateToggles = (isDark) => {
             $toggles.each(function() {
                 $(this).toggleClass("active", isDark);
+                $(this).filter("[role='switch']").attr("aria-checked", String(isDark));
             });
         };
 
@@ -1012,6 +1013,8 @@
                 "menu.portfolio": "Portfolio",
                 "menu.pricing": "Pricing",
                 "menu.contact": "Contact",
+                "menu.theme": "Light/Dark mode",
+                "menu.language": "Language",
                 "cta.hire_me": "Contact Me",
                 "contact.quick": "Quick Contact",
                 "about.intro_prefix": "Hello! I'm",
@@ -1028,6 +1031,8 @@
                 "menu.portfolio": "Dự án",
                 "menu.pricing": "Bảng giá",
                 "menu.contact": "Liên hệ",
+                "menu.theme": "Giao diện sáng/tối",
+                "menu.language": "Ngôn ngữ",
                 "cta.hire_me": "Contact Me",
                 "contact.quick": "Liên hệ nhanh",
                 "about.intro_prefix": "Xin chào! Tôi là",
@@ -1524,9 +1529,13 @@
 
         const setToggleState = (lang) => {
             const isVietnamese = lang === "vi";
+            $toggle.toggleClass("active", isVietnamese);
             $toggle
+                .filter("[role='switch']")
+                .attr("aria-checked", String(isVietnamese));
+            $toggle
+                .not("[role='switch']")
                 .text(isVietnamese ? "VI" : "EN")
-                .toggleClass("active", isVietnamese)
                 .attr(
                     "aria-label",
                     isVietnamese ? "Switch to English" : "Chuyển sang tiếng Việt"
@@ -4167,36 +4176,18 @@
             const aboutTargets = aboutSection ? Array.from(aboutSection.children) : [];
             const centerIntroTitle = handleCenterIntroTitle();
             const replayAboutCounters = () => {
-                const counterItems = Array.from(
-                    document.querySelectorAll("#about .counter-item")
-                );
-                if (!counterItems.length) return;
-
-                if (typeof window.resetCountersToZero === "function") {
-                    window.resetCountersToZero();
-                } else {
-                    counterItems.forEach((item) => {
-                        item.classList.remove("counted");
-
-                        const odometerEl = item.querySelector(".odometer");
-                        if (!odometerEl) return;
-
-                        if (
-                            odometerEl.odometer &&
-                            typeof odometerEl.odometer.update === "function"
-                        ) {
-                            odometerEl.odometer.update(0);
-                        } else {
-                            odometerEl.textContent = "0";
-                        }
-                    });
+                // Without number-roll.js, keep the real numbers from the HTML.
+                if (
+                    typeof window.resetCountersToZero !== "function" ||
+                    typeof window.checkCounters !== "function"
+                ) {
+                    return;
                 }
 
-                if (typeof window.checkCounters === "function") {
-                    window.requestAnimationFrame(() => {
-                        window.checkCounters();
-                    });
-                }
+                window.resetCountersToZero();
+                window.requestAnimationFrame(() => {
+                    window.checkCounters();
+                });
             };
             let userBarIntroPromise = null;
             let userBarVisiblePromise = Promise.resolve();

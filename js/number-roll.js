@@ -130,6 +130,18 @@ if ($(".counter-scroll").length > 0) {
             checkCounters();
         });
     }, { passive: true });
+    // Items can also come into view without scrolling (resize, rotation).
+    if ("IntersectionObserver" in window) {
+        var counterObserver = new IntersectionObserver(function(entries) {
+            var hasVisible = entries.some(function(entry) {
+                return entry.isIntersecting;
+            });
+            if (hasVisible) checkCounters();
+        });
+        $(".counter-item").each(function() {
+            counterObserver.observe(this);
+        });
+    }
     $(window).on("load", checkCounters);
     $(document).ready(checkCounters);
 }
